@@ -119,9 +119,6 @@ def render_document(source, root_prefix=""):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>''' + escape(title) + ''' · LabMeeting</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="''' + escape(root_prefix, quote=True) + '''shared/favicon-32.png">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="''' + escape(root_prefix, quote=True) + '''shared/favicon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="''' + escape(root_prefix, quote=True) + '''shared/favicon-180.png">
   <link rel="stylesheet" href="''' + escape(root_prefix, quote=True) + '''shared/presentation.css">
   <link rel="stylesheet" href="''' + escape(root_prefix, quote=True) + '''shared/documentation.css">
 </head>
