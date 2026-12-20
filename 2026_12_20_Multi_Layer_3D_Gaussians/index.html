@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-Hans-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="论文组会分享：Designing Animatable Stylized Characters with Multi-Layer 3D Gaussians。16 分钟论文报告，从角色制作难点讲到多层高斯、描边与光照。">
+  <meta name="color-scheme" content="light">
+  <title>Multi-Layer 3D Gaussians · 论文组会 · 2026.12.20</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23237b75'/%3E%3Cpath d='M11 29V17m9 12V10m9 19V14' stroke='%23fafaf6' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../shared/presentation.css">
+  <link rel="stylesheet" href="deck.css">
+  <script src="../shared/presentation.js" defer></script>
+  <script src="deck.js" defer></script>
+  <script src="local-frame.js" defer></script>
+</head>
+<body>
+  <div class="presentation-shell">
+    <header class="app-bar">
+      <div class="app-brand"><a class="app-back-link" href="../index.html" aria-label="返回网站首页目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6M8 12h12"/></svg><span>返回目录</span></a><span class="brand-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span class="app-name">LAB MEETING</span><span class="app-subtitle">Paper reading / Character animation</span></div>
+      <div class="app-actions">
+        <button type="button" class="text-button" data-open-outline title="章节目录 (M)">章节目录 <kbd>M</kbd></button><span class="app-date">2026.12.20</span>
+        <button type="button" class="icon-button" data-help title="快捷键 (?)" aria-label="查看快捷键"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .3c0 1.8-2.5 2-2.5 3.7m0 2v1"/></svg></button>
+        <button type="button" class="icon-button" data-fullscreen aria-pressed="false" title="全屏展示 (F)" aria-label="切换全屏展示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+      </div>
+    </header>
+    <main class="stage-viewport" aria-label="论文演示稿">
+      <div class="stage-frame">
+        <div class="deck" data-deck>
+
+          <section class="slide cover" data-title="用多层三维高斯设计可动画的风格化角色" data-chapter="01 / Motivation">
+            <header class="slide-header"><span class="eyebrow">Research discussion / 2026.12.20</span><span class="slide-header-right"><span class="tiny-rule"></span>CHARACTER ANIMATION</span></header>
+            <div class="cover-main">
+              <div><div class="paper-category">SIGGRAPH ASIA 2026 / CONFERENCE PAPERS</div>
+                <h1 class="paper-title">Designing Animatable<br>Stylized Characters<br>with <em>Multi-Layer<br>3D Gaussians</em></h1>
+                <p class="cover-subtitle">用多层三维高斯设计可动画的风格化角色</p>
+                <p class="cover-authors">Wenqing Wang, Clara Fernandez, Yang Zhang, Abdelaziz Djelouah</p>
+                <p class="cover-affiliation">ETH Zürich / Disney Research Studios</p>
+              </div>
+              <a class="hero" href="assets/fig01.png" data-figure-open data-figure-title="图 1　犬首的输入图层与多层渲染"><img src="assets/fig01-layers.png" alt="犬首的输入图层与两个视角下的多层渲染结果"></a>
+            </div>
+            <div class="cover-question"><div class="question-index">GOAL<br>研究目标</div><p>从一张设定图生成能动的角色，让画师可以<span class="question-emphasis">单独修改线稿和光照</span>。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　<a href="https://doi.org/10.1145/3829340.3842267" target="_blank" rel="noopener noreferrer">SIGGRAPH Asia 2026</a>　Fig. 1</span><span class="footer-page"><span class="footer-short">LAB MEETING / PAPER READING</span><strong>01</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="从一张骑士原画到一段行走动画" data-chapter="01 / Motivation" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">01 / Motivation</span><span class="slide-header-right"><span class="tiny-rule"></span>ARTIST WORKFLOW</span></header>
+            <h2 class="slide-title">从一张骑士原画到一段行走动画</h2>
+            <p class="slide-subtitle">导演想让骑士转身走两步，再把面甲的线条调细。传统流程里，画师得先等一个能动的三维模型。</p>
+            <div class="content"><div class="split" style="--left:611px"><figure class="paper-figure"><a href="assets/fig01.png" data-figure-open data-figure-title="图 1　骑士原画、补画的新视角与行走姿势" target="_blank" rel="noopener"><img src="assets/fig01-design.png" alt="图 1　骑士原画、补画的新视角与行走姿势"></a><figcaption><span>图 1　骑士原画、补画的新视角与行走姿势</span><span>查看完整图 ↗</span></figcaption></figure><div class="notes"><article><h3>先把原画做成三维角色</h3><p>建模师对照设定图调整比例、盔甲和面甲，再制作材质与贴图。画师要反复核对模型是否还像原画。</p></article><article><h3>接着让骨骼带动角色</h3><p>绑定骨骼和设置蒙皮权重后，动画师才能检查转身时肩甲和手臂的运动。</p></article><article><h3>一处改动可能牵涉多道工序</h3><p>画师想试另一种描边或光照，往往还要调整着色程序。对于只想快速试几种画风的团队，这个成本很高。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>论文提出的目标是让画师直接在二维图层上修改角色，修改结果能跟着三维角色一起运动。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§1、§6.5　Fig. 1</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>02</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="手工建模与生成方法的编辑局限" data-chapter="01 / Motivation" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">01 / Motivation</span><span class="slide-header-right"><span class="tiny-rule"></span>EXISTING APPROACHES</span></header>
+            <h2 class="slide-title">手工建模与生成方法的编辑局限</h2>
+            <p class="slide-subtitle">假设同一个角色要拍多个镜头。每次换动作都要保留原来的画风，还要能单独改动一处细节。</p>
+            <div class="content"><div class="split" style="--left:970px"><table class="routes"><thead><tr><th>现有做法</th><th>输出结果</th><th>下一次修改的难点</th></tr></thead>
+<tbody><tr><th>手工建模与着色</th><td>可绑定、可控的三维角色</td><td>从建模到风格化着色都需要专门制作，试错耗时。</td></tr>
+<tr><th>图像生成三维模型<br><small>TRELLIS</small></th><td>一张图生成初始网格</td><td>模型的比例、轮廓或颜色可能偏离原画，仍需校正。</td></tr>
+<tr><th>图像生成视频<br><small>如 LTX</small></th><td>按给定动作生成一段视频</td><td>复杂动作中外观可能漂移，也很难只改某一层线稿。</td></tr></tbody></table><figure class="paper-figure"><a href="assets/fig02.png" data-figure-open data-figure-title="图 2　自动生成或由画师提供初始网格" target="_blank" rel="noopener"><img src="assets/fig02-input.png" alt="图 2　自动生成或由画师提供初始网格"></a><figcaption><span>图 2　自动生成或由画师提供初始网格</span><span>查看完整图 ↗</span></figcaption></figure></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>作者保留能绑定骨骼的网格，把原画中的颜色、笔触和随视角变化的效果分开处理。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§1–3　Fig. 2</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>03</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="从二维原画制作三维动画角色的四个难点" data-chapter="01 / Motivation" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">01 / Motivation</span><span class="slide-header-right"><span class="tiny-rule"></span>CHARACTER CREATION</span></header>
+            <h2 class="slide-title">从二维原画制作三维动画角色的四个难点</h2>
+            <p class="slide-subtitle">画师只提供一张或几张设定图，却希望同一个角色能换镜头、做动作，还能随时单独修改画风。</p>
+            <div class="content"><div class="split" style="--left:472px"><figure class="paper-figure"><a href="assets/fig01.png" data-figure-open data-figure-title="图 1　同一只小熊的正面、侧面与背面" target="_blank" rel="noopener"><img src="assets/fig01-bear.png" alt="图 1　同一只小熊的正面、侧面与背面"></a><figcaption><span>图 1　同一只小熊的正面、侧面与背面</span><span>查看完整图 ↗</span></figcaption></figure><ol class="questions">
+<li><b>有限视角下的三维重建</b><p>小熊的正面图无法确定背部的形状和颜色。补全背面时，还要保留原画的比例和配色。</p></li>
+<li><b>角色运动时的外观一致性</b><p>抬手时，手臂上的花纹要随皮肤一起变形。若花纹滑到躯干上，动作就会显得不自然。</p></li>
+<li><b>描边与阴影随观察条件变化</b><p>转身时，眼睛随脸转到背面，轮廓线却要留在可见的身体边缘。光源移动时，阴影也要换位置。</p></li>
+<li><b>不同风格效果的独立编辑</b><p>原画把底色、笔触和描边画在一起。画师想把线调细时，需要保留线条下的颜色和纹理。</p></li>
+</ol></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>第一阶段补全角色，让外观随身体运动。第二阶段分开处理纹理、描边和光照，让画师逐层调整。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§1–3　Fig. 1</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>04</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="先做出能动的角色，再分层添加风格效果" data-chapter="02 / Stage I　网格与高斯" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">02 / Stage I　网格与高斯</span><span class="slide-header-right"><span class="tiny-rule"></span>TWO STAGES</span></header>
+            <h2 class="slide-title">先做出能动的角色，再分层添加风格效果</h2>
+            <p class="slide-subtitle">第一阶段先对齐原画，再补充新视角，继续拟合同一个角色。第二阶段固定网格，分别编辑纹理、描边和光照。</p>
+            <div class="content"><figure class="paper-figure"><a href="assets/fig02.png" data-figure-open data-figure-title="Fig. 2　从设定图到可驱动角色" target="_blank" rel="noopener"><img src="assets/fig02.png" alt="Fig. 2　从设定图到可驱动角色"></a><figcaption><span>从左往右依次是初始化、几何与外观拟合、分层风格化，以及合成后的角色。</span><span>点击放大 ↗</span></figcaption></figure></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>网格把骨骼动作传给表面。三维高斯像带颜色和透明度的小椭球，投影到画面后叠加成像。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§3　Fig. 2</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>05</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="从原画提取底色，准备初始网格" data-chapter="02 / Stage I　网格与高斯" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">02 / Stage I　网格与高斯</span><span class="slide-header-right"><span class="tiny-rule"></span>REFERENCE IMAGES AND MESH</span></header>
+            <h2 class="slide-title">从原画提取底色，准备初始网格</h2>
+            <p class="slide-subtitle">如果把黑色轮廓和脸上的暗部都学成底色，女孩转身后，原来的黑线和阴影就会留在脸上。</p>
+            <div class="content"><div class="split" style="--left:729px"><div class="inputs"><figure class="paper-figure"><a href="assets/fig05.png" data-figure-open data-figure-title="图 5　有、无描边的参考图" target="_blank" rel="noopener"><img src="assets/fig05-pair.png" alt="图 5　有、无描边的参考图"></a><figcaption><span>图 5　有、无描边的参考图</span><span>查看完整图 ↗</span></figcaption></figure><figure class="paper-figure"><a href="assets/fig02.png" data-figure-open data-figure-title="图 2　初始网格的来源" target="_blank" rel="noopener"><img src="assets/fig02-input.png" alt="图 2　初始网格的来源"></a><figcaption><span>图 2　初始网格的来源</span><span>查看完整图 ↗</span></figcaption></figure></div><div class="notes"><article><h3>参考图提供配色与外观细节</h3><p>画师可以给一张正面图，也可以补充侧面和背面。优先用分层原稿提取底图，必要时再用图像编辑工具去掉可控的描边和光照。</p></article><article><h3>网格承载骨骼运动</h3><p>用 TRELLIS 生成三角网格，也可以沿用画师已有的模型和绑定。网格给出身体结构，高斯负责表现表面细节。</p></article><article><h3>把二者对应起来</h3><p>先在网格表面采样。每个高斯都要记住自己属于哪个三角形，才能跟着角色移动。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>女孩低头时，帽子上的高斯要跟着三角形移动，扁平的椭球也要随表面旋转。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§3、§4.1　Figs. 2、5</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>06</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide frame-slide" data-title="高斯的位置绑定与局部坐标系" data-chapter="02 / Stage I　网格与高斯" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">02 / Stage I　网格与高斯</span><span class="slide-header-right"><span class="tiny-rule"></span>POSITION AND ROTATION</span></header>
+            <h2 class="slide-title">高斯的位置绑定与局部坐标系</h2>
+            <p class="slide-subtitle">只看帽子上的一个三角面。用三个顶点算出高斯中心 <math><mi>𝒑</mi></math>，再根据顶点法线和一条边确定椭球朝向。</p>
+            <div class="content frame-layout">
+              <div class="frame-panel">
+                <div class="frame-tools">
+                  <div class="frame-modes" role="group" aria-label="高斯的旋转方式">
+                    <button type="button" data-rotation="bound" aria-pressed="true">随网格旋转</button>
+                    <button type="button" data-rotation="fixed" aria-pressed="false">锁定朝向作对照</button>
+                  </div>
+                  <button type="button" id="profile">侧视</button>
+                  <button type="button" id="reset-pose">复位</button>
+                </div>
+                <canvas id="mesh" width="1720" height="860" role="img" aria-label="三维局部坐标系。三个顶点处的细蓝箭头为法线，中心 p 处的粗箭头为局部基向量。拖动改变视角。"></canvas>
+                <div class="frame-caption"><span id="orientation">橙色椭球沿局部坐标轴定向</span><span>拖动旋转视角，双击复位</span></div>
+                <div class="slider"><label for="pose">网格形变</label><input type="range" min="0" max="100" value="66" id="pose"><output for="pose" id="scale"></output></div>
+              </div>
+              <div class="frame-copy">
+                <article><h3>1　用固定权重算中心</h3>
+                  <p class="math6"><math display="block"><mi>𝒑</mi><mo>=</mo><mn>0.2</mn><mspace width="0.15em"/><msub><mi>𝒗</mi><mn>1</mn></msub><mo>+</mo><mn>0.3</mn><mspace width="0.15em"/><msub><mi>𝒗</mi><mn>2</mn></msub><mo>+</mo><mn>0.5</mn><mspace width="0.15em"/><msub><mi>𝒗</mi><mn>3</mn></msub></math></p>
+                  <p>三个顶点 <math><msub><mi>𝒗</mi><mn>1</mn></msub></math>、<math><msub><mi>𝒗</mi><mn>2</mn></msub></math>、<math><msub><mi>𝒗</mi><mn>3</mn></msub></math> 随骨骼移动，权重保持不变。</p></article>
+                <article><h3>2　用插值法线确定 <b class="axis-z"><math><mi>𝒛</mi></math> 轴</b></h3>
+                  <p class="math6"><math display="block"><mrow class="axis-z"><mi>𝒛</mi></mrow><mo>=</mo><mi mathvariant="normal">unit</mi><mrow><mo>(</mo><mn>0.2</mn><mspace width="0.15em"/><msub><mi>𝒏</mi><mn>1</mn></msub><mo>+</mo><mn>0.3</mn><mspace width="0.15em"/><msub><mi>𝒏</mi><mn>2</mn></msub><mo>+</mo><mn>0.5</mn><mspace width="0.15em"/><msub><mi>𝒏</mi><mn>3</mn></msub><mo>)</mo></mrow></math></p>
+                  <p>用相同权重混合三个顶点的法线，再归一化为单位向量。蓝色粗箭头就是高斯的法向。</p></article>
+                <article><h3>3　用一条边确定两个切向轴</h3>
+                  <p class="math6"><math display="block"><mrow class="axis-y"><mi>𝒚</mi></mrow><mo>=</mo><mi mathvariant="normal">unit</mi><mrow><mo>(</mo><mrow class="axis-z"><mi>𝒛</mi></mrow><mo>×</mo><mrow><mo>(</mo><msub><mi>𝒗</mi><mn>2</mn></msub><mo>−</mo><msub><mi>𝒗</mi><mn>1</mn></msub><mo>)</mo></mrow><mo>)</mo></mrow></math><math display="block"><mrow class="axis-x"><mi>𝒙</mi></mrow><mo>=</mo><mrow class="axis-y"><mi>𝒚</mi></mrow><mo>×</mo><mrow class="axis-z"><mi>𝒛</mi></mrow></math></p>
+                  <p>两次叉乘得到相互垂直的轴。把它们按列排列得到旋转矩阵 <math><mi>R</mi><mo>=</mo><mo>[</mo><mrow class="axis-x"><mi>𝒙</mi></mrow><mspace width="0.45em"/><mrow class="axis-y"><mi>𝒚</mi></mrow><mspace width="0.45em"/><mrow class="axis-z"><mi>𝒛</mi></mrow><mo>]</mo></math>，再转为四元数用于渲染。</p></article>
+              </div>
+            </div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.2　式 (1)–(4)　权重、顶点法线和形变为示例值</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>07</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide frame-slide" data-title="尺度补偿减少网格拉伸时的表面裂缝" data-chapter="02 / Stage I　网格与高斯" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">02 / Stage I　网格与高斯</span><span class="slide-header-right"><span class="tiny-rule"></span>SCALE COMPENSATION</span></header>
+            <h2 class="slide-title">尺度补偿减少网格拉伸时的表面裂缝</h2>
+            <p class="slide-subtitle">一个高斯已经能跟着表面转动。把整排高斯放在一起看，网格拉伸还会改变相邻中心的距离。</p>
+            <div class="content frame-layout">
+              <div class="patch-panel">
+                <div class="patch-head"><h3>固定尺度</h3><h3>动态补偿</h3></div>
+                <canvas id="patch" width="1720" height="684" role="img" aria-label="两个三角形上有相同的高斯采样点，比较固定大小与按网格形变缩放的椭球覆盖范围。下方为单个高斯的侧面截面。"></canvas>
+                <div class="patch-controls">
+                  <div class="slider"><label for="length">底边 <math><mi>L</mi></math></label><input type="range" id="length" min="65" max="160" value="150"><output id="ratio-x" for="length"></output></div>
+                  <div class="slider"><label for="altitude">高度 <math><mi>H</mi></math></label><input type="range" id="altitude" min="65" max="160" value="140"><output id="ratio-y" for="altitude"></output></div>
+                </div>
+                <div class="frame-tools">
+                  <button type="button" data-strain="100,100">初始状态</button><button type="button" data-strain="150,140">拉伸</button><button type="button" data-strain="75,80">压缩</button>
+                  <span>黑点为高斯中心，侧面虚线为初始大小。</span>
+                </div>
+              </div>
+              <div class="frame-copy scale-copy">
+                <article><h3>1　中心间距变大，表面可能开裂</h3>
+                  <p>网格拉伸时，若椭球大小不变，高斯之间就会出现空隙。</p></article>
+                <article><h3>2　沿两个切向分别缩放</h3>
+                  <p class="math6"><math display="block"><mrow class="axis-x"><msub><mi>s</mi><mi>x</mi></msub></mrow><mo>=</mo><mfrac><mi>L</mi><mrow><msub><mi>L</mi><mn>0</mn></msub></mrow></mfrac><mspace width="1.8em"/><mrow class="axis-y"><msub><mi>s</mi><mi>y</mi></msub></mrow><mo>=</mo><mfrac><mi>H</mi><mrow><msub><mi>H</mi><mn>0</mn></msub></mrow></mfrac></math></p>
+                  <p><math><msub><mi>L</mi><mn>0</mn></msub></math> 和 <math><msub><mi>H</mi><mn>0</mn></msub></math> 是初始底边与高。底边和横向尺度同比例变化。</p></article>
+                <article><h3>3　沿法向反向补偿厚度</h3>
+                  <p class="math6"><math display="block"><mrow class="axis-z"><msub><mi>s</mi><mi>z</mi></msub></mrow><mo>=</mo><mi mathvariant="normal">clamp</mi><mrow><mo>(</mo><mfrac><mn>1</mn><mrow><mrow class="axis-x"><msub><mi>s</mi><mi>x</mi></msub></mrow><mspace width="0.13em"/><mrow class="axis-y"><msub><mi>s</mi><mi>y</mi></msub></mrow></mrow></mfrac><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>1.5</mn><mo>)</mo></mrow></math></p>
+                  <p>面积越大，椭球越薄。厚度倍率限制在 0.5 到 1.5 之间。</p>
+                  <div class="live-ratios"><span>面积倍率<strong id="area"></strong></span><span>面积倍率的倒数<strong id="inverse-area"></strong></span><span>法向倍率 <small id="limit-state"></small><strong id="normal-ratio"></strong></span></div>
+                </article>
+              </div>
+            </div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.2　式 (3)–(4)　椭球表示高斯的等密度面，用于示意覆盖范围。</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>08</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="沿表面法线布置七层高斯" data-chapter="03 / Stage I　基础拟合" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">03 / Stage I　基础拟合</span><span class="slide-header-right"><span class="tiny-rule"></span>SEVEN LAYERS</span></header>
+            <h2 class="slide-title">沿表面法线布置七层高斯</h2>
+            <p class="slide-subtitle">每一层都沿用同一套位置、旋转和尺度更新规则。这样，画师后来加上的笔触也能跟着帽子一起动。</p>
+            <div class="content"><div class="split" style="--left:595px"><figure class="paper-figure"><a href="assets/fig03.png" data-figure-open data-figure-title="图 3a　紫色为外层，浅蓝色为内层。" target="_blank" rel="noopener"><img src="assets/fig03-stack.png" alt="图 3a　紫色为外层，浅蓝色为内层。"></a><figcaption><span>图 3a　紫色为外层，浅蓝色为内层。</span><span>查看完整图 ↗</span></figcaption></figure><div class="notes"><article><h3>先在表面采样</h3><p>沿每个采样点的法线向内、向外各偏移三层，加上表面层共七层。每个角色最多使用 150 万个高斯。</p></article><article><h3>先拟合其中四层</h3><p>表面层和三个内层共同表达基础外观。三个外层已绑定到网格，不透明度固定为 0，暂不参与外观拟合。</p></article><article><h3>为独立编辑预留外层</h3><p>把笔触和线稿留给外层，以后就能撤掉这些效果，同时保留下面的底色。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>四层基础高斯负责表现颜色。只有一张正面图时，帽子背面缺少参考，需要先对齐正面，再补充视角。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.2–4.3、§6.1　Fig. 3a</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>09</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="先用原画拟合，再加入生成视角继续拟合" data-chapter="03 / Stage I　基础拟合" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">03 / Stage I　基础拟合</span><span class="slide-header-right"><span class="tiny-rule"></span>TWO FITTING PASSES</span></header>
+            <h2 class="slide-title">先用原画拟合，再加入生成视角继续拟合</h2>
+            <p class="slide-subtitle">两轮联合优化都在拟合同一个三维角色。第一轮的网格用来生成深度图，第二轮多了侧面和背面的彩色参考。</p>
+            <div class="content split fit-loop" style="--left:535px">
+              <figure class="paper-figure">
+                <a href="assets/fig02.png" data-figure-open data-figure-title="图 2　第一阶段的两轮拟合" target="_blank" rel="noopener">
+                  <span class="fit-diagram">
+                    <img src="assets/fig02-fitting.png" alt="原画与网格先进入联合优化。初步拟合的网格生成深度序列，视频模型据此补出彩色帧，再沿蓝色箭头返回同一个优化模块。">
+                    <svg viewBox="0 0 1520 1340" aria-hidden="true">
+                      <g data-region="first"><rect x="15" y="12" width="1280" height="437" rx="24"/><circle cx="397" cy="97" r="54"/><text x="397" y="117">1</text></g>
+                      <g data-region="video"><rect x="966" y="450" width="540" height="827" rx="24"/><circle cx="987" cy="582" r="54"/><text x="987" y="602">2</text></g>
+                      <g data-region="second"><path d="M353 403 H559 V628 H949 V1320 H14 V628 H353 Z"/><circle cx="315" cy="538" r="54"/><text x="315" y="558">3</text></g>
+                    </svg>
+                  </span>
+                </a>
+                <figcaption><span>图 2　点击右侧步骤，在图中定位</span><span>查看完整图 ↗</span></figcaption>
+              </figure>
+              <div class="fit-steps">
+                <button type="button" data-fit="first" aria-pressed="true">
+                  <span class="fit-num">1</span><strong>第一轮联合优化　只用画师提供的原画</strong>
+                  <span>从初始网格和七层高斯出发，调整网格顶点和四层基础高斯的颜色，让女孩的轮廓和配色贴合原画。此时还没有生成帧。</span>
+                </button>
+                <button type="button" data-fit="video" aria-pressed="false">
+                  <span class="fit-num">2</span><strong>补充视角　用第一轮的网格生成深度图</strong>
+                  <span>围绕初步拟合的网格渲染一圈深度图。LTX-Video 结合深度序列和原画，生成 360° 彩色转台视频，补出帽子背面等缺失区域。</span>
+                </button>
+                <button type="button" data-fit="second" aria-pressed="false">
+                  <span class="fit-num">3</span><strong>第二轮联合优化　原画和生成帧一起用</strong>
+                  <span>沿蓝色箭头回到同一个优化模块。保留原画，加入画师可修订的生成帧作为额外参考，继续调整网格和基础高斯，改善侧面与背面的外观。</span>
+                </button>
+              </div>
+            </div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>两轮都在调整网格和基础高斯。第二轮保留原画，增加了视频生成的多视图监督。<a href="assets/fig04.png" data-figure-open data-figure-title="图 4　视频先验与后处理消融" data-figure-description="粉圈为单张输入，蓝圈为四张输入。每组从左到右是基础拟合、只加 Difix3D 后处理、只加视频先验和完整方法。对比第二列与第三列的帽子边缘。">查看消融对比 ↗</a></p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§3、§4.1、§6.3　Figs. 2、4</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>10</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="第一阶段的参数更新与固定规则" data-chapter="03 / Stage I　基础拟合" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">03 / Stage I　基础拟合</span><span class="slide-header-right"><span class="tiny-rule"></span>JOINT OPTIMIZATION</span></header>
+            <h2 class="slide-title">第一阶段的参数更新与固定规则</h2>
+            <p class="slide-subtitle">回到图 2 的蓝色优化模块。两轮拟合都要同时调整网格和高斯，分别修正角色的形状和颜色。</p>
+            <div class="content">
+              <table class="routes fit-table">
+                <thead><tr><th>更新方式</th><th>参数</th><th>作用</th></tr></thead>
+                <tbody>
+                  <tr><th rowspan="2" scope="rowgroup">直接更新</th><td>网格顶点位置</td><td>修正角色的形状。例如肩膀过宽时，把肩部顶点往里移。</td></tr>
+                  <tr><td>基础高斯的底色和低阶球谐系数</td><td>拟合衣服等区域的颜色，以及颜色随视角产生的变化。</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th rowspan="2" scope="rowgroup">保持固定</th><td>重心权重和高斯的固有尺度</td><td>每个高斯始终绑定在同一三角形的相同相对位置，初始大小不变。</td></tr>
+                  <tr><td>高斯的不透明度</td><td>基础四层固定为 1，外面三层固定为 0。外层暂不参与拟合。</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th scope="row">随网格自动更新</th><td>高斯中心、朝向和形变后的尺度</td><td>顶点移动后，按三角形的新位置、方向和拉伸程度重新计算。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>固定不透明度后，优化器无法靠隐藏边缘高斯来缩窄肩膀，必须调整网格才能修正肩宽。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.2–4.4</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>11</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="第一阶段的三类损失" data-chapter="03 / Stage I　基础拟合" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">03 / Stage I　基础拟合</span><span class="slide-header-right"><span class="tiny-rule"></span>OPTIMIZATION LOSSES</span></header>
+            <h2 class="slide-title">第一阶段的三类损失</h2>
+            <p class="slide-subtitle">拟合时既要对齐参考图，又要保持跨视角的画风和合理的网格形状。拟合完成后，第二阶段固定网格，分层修改外观。</p>
+            <div class="content">
+              <table class="routes fit-table loss-table">
+                <thead><tr><th>损失类别</th><th>具体损失项</th><th>约束目标</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">图像重建损失</th><td>像素颜色损失（<math><msub><mi>L</mi><mn>1</mn></msub></math>）<br>结构相似性损失（D-SSIM）<br>有遮罩时加上遮罩均方误差（MSE）</td><td>让渲染图的颜色和局部结构接近参考图。有前景遮罩时，还能对齐肩膀等部位的轮廓。</td></tr>
+                  <tr><th scope="row">风格一致性损失</th><td>基于 VGG 特征的风格损失<br>颜色聚类一致性损失</td><td>让新视角延续原画的风格。将初始颜色相近的高斯分组，减少同一片衣料上的颜色偏差。</td></tr>
+                  <tr><th scope="row">几何正则项</th><td>法线一致性损失<br>局部相似性损失（ASAP）<br>边长正则项</td><td>让相邻三角面的朝向平滑过渡，尽量保留局部形状，避免个别三角形过度拉伸。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>论文只列出一套总损失和权重，未说明两轮是否完全相同，也未说明初次拟合是否启用颜色聚类损失。<a href="assets/table01.png" data-figure-open data-figure-title="表 1　网格重建与几何正则项消融" data-figure-description="完整方法将网格重建的 F-Score 从 60.39% 提高到 88.66%。去掉法线约束后，倒角距离更小，法线一致性却更低。">查看网格消融表 ↗</a></p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.4、§6.1、§6.3　Table 1</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>12</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="基础四层提供底色，外三层表现附加笔触" data-chapter="04 / Stage II　基础外观与笔触" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">04 / Stage II　基础外观与笔触</span><span class="slide-header-right"><span class="tiny-rule"></span>STAGE II / BASE AND TEXTURE</span></header>
+            <h2 class="slide-title">基础四层提供底色，外三层表现附加笔触</h2>
+            <p class="slide-subtitle">第二阶段固定网格和绑定关系。沿法线分布的七层描述空间位置，一张笔触图就可以用到全部三个外层。</p>
+            <div class="content"><div class="split" style="--left:767px">
+              <div class="concept layer-map" data-show="both">
+                <div class="choices" role="group" aria-label="分解底色与一处笔触">
+                  <button type="button" data-part="base" aria-pressed="false">只看底色</button>
+                  <button type="button" data-part="stroke" aria-pressed="false">只看笔触</button>
+                  <button type="button" data-part="both" aria-pressed="true">底色与笔触</button>
+                </div>
+                <svg viewBox="0 0 760 410" role="img" aria-label="七层高斯的法向截面示意。表面层和三个内层提供底色，部分外层高斯表现一处笔触，下方示意对应的可见颜色。"><path d="M97 169H622" stroke="#314957" stroke-width="2.2"/><g class="band outer"><text x="8" y="46">外层 3</text><ellipse cx="135" cy="40" rx="38" ry="14"/><ellipse cx="197" cy="40" rx="38" ry="14"/><ellipse cx="259" cy="40" rx="38" ry="14"/><ellipse cx="321" cy="40" rx="38" ry="14"/><ellipse cx="383" cy="40" rx="38" ry="14"/><ellipse cx="445" cy="40" rx="38" ry="14"/><ellipse cx="507" cy="40" rx="38" ry="14"/><ellipse cx="569" cy="40" rx="38" ry="14"/></g><g class="band outer"><text x="8" y="89">外层 2</text><ellipse cx="135" cy="83" rx="38" ry="14"/><ellipse cx="197" cy="83" rx="38" ry="14"/><ellipse cx="259" cy="83" rx="38" ry="14"/><ellipse cx="321" cy="83" rx="38" ry="14"/><ellipse cx="383" cy="83" rx="38" ry="14"/><ellipse cx="445" cy="83" rx="38" ry="14"/><ellipse cx="507" cy="83" rx="38" ry="14"/><ellipse cx="569" cy="83" rx="38" ry="14"/></g><g class="band outer"><text x="8" y="132">外层 1</text><ellipse cx="135" cy="126" rx="38" ry="14"/><ellipse cx="197" cy="126" rx="38" ry="14"/><ellipse cx="259" cy="126" rx="38" ry="14"/><ellipse cx="321" cy="126" rx="38" ry="14"/><ellipse cx="383" cy="126" rx="38" ry="14"/><ellipse cx="445" cy="126" rx="38" ry="14"/><ellipse cx="507" cy="126" rx="38" ry="14"/><ellipse cx="569" cy="126" rx="38" ry="14"/></g><g class="band surface"><text x="8" y="175">表面层</text><ellipse cx="135" cy="169" rx="38" ry="14"/><ellipse cx="197" cy="169" rx="38" ry="14"/><ellipse cx="259" cy="169" rx="38" ry="14"/><ellipse cx="321" cy="169" rx="38" ry="14"/><ellipse cx="383" cy="169" rx="38" ry="14"/><ellipse cx="445" cy="169" rx="38" ry="14"/><ellipse cx="507" cy="169" rx="38" ry="14"/><ellipse cx="569" cy="169" rx="38" ry="14"/></g><g class="band inner"><text x="8" y="218">内层 1</text><ellipse cx="135" cy="212" rx="38" ry="14"/><ellipse cx="197" cy="212" rx="38" ry="14"/><ellipse cx="259" cy="212" rx="38" ry="14"/><ellipse cx="321" cy="212" rx="38" ry="14"/><ellipse cx="383" cy="212" rx="38" ry="14"/><ellipse cx="445" cy="212" rx="38" ry="14"/><ellipse cx="507" cy="212" rx="38" ry="14"/><ellipse cx="569" cy="212" rx="38" ry="14"/></g><g class="band inner"><text x="8" y="261">内层 2</text><ellipse cx="135" cy="255" rx="38" ry="14"/><ellipse cx="197" cy="255" rx="38" ry="14"/><ellipse cx="259" cy="255" rx="38" ry="14"/><ellipse cx="321" cy="255" rx="38" ry="14"/><ellipse cx="383" cy="255" rx="38" ry="14"/><ellipse cx="445" cy="255" rx="38" ry="14"/><ellipse cx="507" cy="255" rx="38" ry="14"/><ellipse cx="569" cy="255" rx="38" ry="14"/></g><g class="band inner"><text x="8" y="304">内层 3</text><ellipse cx="135" cy="298" rx="38" ry="14"/><ellipse cx="197" cy="298" rx="38" ry="14"/><ellipse cx="259" cy="298" rx="38" ry="14"/><ellipse cx="321" cy="298" rx="38" ry="14"/><ellipse cx="383" cy="298" rx="38" ry="14"/><ellipse cx="445" cy="298" rx="38" ry="14"/><ellipse cx="507" cy="298" rx="38" ry="14"/><ellipse cx="569" cy="298" rx="38" ry="14"/></g><path d="M651 301V25l-7 12m7-12 7 12" stroke="#52616a" fill="none" stroke-width="2"/><text x="671" y="45">法线</text><text x="671" y="176">网格</text><path d="M6 328H746" stroke="#c9d4ce"/><text x="8" y="379">外观</text>
+<rect x="97" y="350" width="525" height="43" rx="4" fill="#fff" stroke="#c9d4ce"/>
+<rect class="surface-color" x="97" y="350" width="525" height="43" rx="4" fill="#7eb7aa"/>
+<path class="surface-stroke" d="M204 379Q290 344 451 367Q349 368 267 380L231 381L256 374Z" fill="#ad5129"/>
+<path class="surface-stroke" d="M246 385Q340 365 422 372" stroke="#ad5129" fill="none" stroke-width="2.5"/>
+<text x="636" y="378" style="font-size:17px;fill:#61736d">局部示意</text></svg>
+                <div class="legend" id="layer-key" aria-live="polite">青色表示基础外观，橙色表示参与笔触的外层高斯。</div>
+              </div>
+              <div class="notes">
+                <article><h3>基础四层保留角色底色</h3><p>表面一层加上向内的三层，构成第一阶段拟合好的基础外观。训练附加笔触时，这四层保持冻结。</p></article>
+                <article><h3>外三层共同表现一处笔触</h3><p>画师提供一张笔触图。模型学习每个外层高斯的颜色、不透明度和尺度，决定哪些位置出现笔触。</p></article>
+                <article><h3>两部分跟随同一张网格运动</h3><p>外层透明的地方仍能看到底色。角色抬手时，皮肤和画在手臂上的笔触随同一片表面移动。</p></article>
+              </div>
+            </div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">DEMO</span><p>依次看底色、笔触和两者共同呈现的外观。外层高斯各自的不透明度决定笔触在哪里显现。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.3、§5.1.1　七层截面与局部外观为示意</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>13</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="整体换画风时，只更新基础四层的外观" data-chapter="04 / Stage II　基础外观与笔触" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">04 / Stage II　基础外观与笔触</span><span class="slide-header-right"><span class="tiny-rule"></span>BASE APPEARANCE</span></header>
+            <h2 class="slide-title">整体换画风时，只更新基础四层的外观</h2>
+            <p class="slide-subtitle">如果画师希望整个角色换画风，可以直接提供完整的目标画。此时外三层保持透明，新的画风由基础四层表达。</p>
+            <div class="content"><div class="split" style="--left:830px"><figure class="paper-figure"><a href="assets/fig09.png" data-figure-open data-figure-title="图 9　每组左侧是原角色与框内参考画，右侧是新姿势下的结果。" target="_blank" rel="noopener"><img src="assets/fig09.png" alt="图 9　每组左侧是原角色与框内参考画，右侧是新姿势下的结果。"></a><figcaption><span>图 9　每组左侧是原角色与框内参考画，右侧是新姿势下的结果。</span><span>查看完整图 ↗</span></figcaption></figure><div class="notes"><article><h3>先补齐目标画风的视角</h3><p>和第一阶段一样，用深度引导的视频生成补充缺少的角度。这次生成的是目标画风下的参考图。</p></article><article><h3>再拟合四层基础高斯</h3><p>网格固定，外层保持透明。用重建损失匹配目标图，用风格一致性损失约束不同角度的配色与纹理。</p></article><article><h3>换姿势检查画风</h3><p>右侧男孩从平举双臂变成迈步，帽子和外套都保留了参考画里的网点效果。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>这里的网点已经融入基础外观。如果想保留原来的底色、只增加一层笔触，就改用外三层。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§5.1、§5.1.1、§6.5　Fig. 9</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>14</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="保留底色时，只训练外三层的纹理属性" data-chapter="04 / Stage II　基础外观与笔触" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">04 / Stage II　基础外观与笔触</span><span class="slide-header-right"><span class="tiny-rule"></span>TEXTURE OVERLAY</span></header>
+            <h2 class="slide-title">保留底色时，只训练外三层的纹理属性</h2>
+            <p class="slide-subtitle">以犬首为例，画师希望保留灰色底色，只在耳朵和脸颊上加铅笔笔触。图 1 上半部分是输入，下半部分是不同视角的渲染结果。</p>
+            <div class="content"><div class="split" style="--left:560px"><figure class="paper-figure"><a href="assets/fig01.png" data-figure-open data-figure-title="图 1　犬首的各层与合成结果" target="_blank" rel="noopener"><img src="assets/fig01-layers.png" alt="图 1　犬首的各层与合成结果"></a><figcaption><span>图 1　犬首的各层与合成结果</span><span>查看完整图 ↗</span></figcaption></figure><div class="notes">
+                <article><h3>对照底图和笔触图</h3><p>先看上排灰色的犬首，再看旁边单独画出的铅笔纹理。灰色底图给出基础外观，笔触图提供这次训练的目标。</p></article>
+                <article><h3>观察笔触随头部转动</h3><p>沿着笔触图这一列往下看。外三层高斯绑定在网格上，头部转动时，耳朵上的笔触跟着同一片表面移动。</p></article>
+                <article><h3>区分笔触和轮廓线</h3><p>最右列展示合成结果。耳朵上的笔触附着在固定位置，耳朵的外轮廓却随视角移动。描边和光照留到后面分别讲。</p></article>
+              </div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>训练目标是让外三层画出铅笔笔触，同时让空白处继续露出基础四层的灰色底图。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§5.1.1　Fig. 1</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>15</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="外三层纹理训练的参数更新与损失" data-chapter="04 / Stage II　基础外观与笔触" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">04 / Stage II　基础外观与笔触</span><span class="slide-header-right"><span class="tiny-rule"></span>TEXTURE OPTIMIZATION</span></header>
+            <h2 class="slide-title">外三层纹理训练的参数更新与损失</h2>
+            <p class="slide-subtitle">画师单独画出铅笔笔触。模型将渲染出的笔触与画稿比较，反向传播时只调整当前纹理对应的外层高斯属性。</p>
+            <div class="content">
+              <table class="routes fit-table">
+                <thead><tr><th>训练规则</th><th>参数或损失项</th><th>对笔触的作用</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">直接更新</th><td>外三层的颜色、不透明度和尺度</td><td>颜色决定色调，不透明度控制底色透出多少，尺度决定覆盖范围。</td></tr>
+                  <tr><th scope="row">保持固定</th><td>网格顶点、高斯绑定关系<br>基础四层的全部高斯属性</td><td>保留角色形状和底色。外层高斯的位置和朝向由网格决定，训练时不单独调整。</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th scope="row">图像重建</th><td>重建损失</td><td>对齐笔触的颜色和局部结构。有遮罩时，还要让渲染出的覆盖区域与遮罩吻合。</td></tr>
+                </tbody>
+                <tbody>
+                  <tr><th rowspan="2" scope="rowgroup">不透明度正则</th><td>稀疏损失（<math><msub><mi>L</mi><mn>1</mn></msub></math>）</td><td>惩罚不透明度总和，鼓励用较少的高斯画出笔触。</td></tr>
+                  <tr><td>二元熵损失</td><td>鼓励不透明度靠近 0 或 1，减少半透明过渡，让笔触边界更清晰。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>冻结基础四层能保留原来的底色参数。合成时，外层笔触仍会遮住部分底色，遮挡程度取决于笔触的不透明度。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§4.4、§5.1.1　式 (5)、(9)</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>16</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="描边和光照通过网络逐个调制高斯" data-chapter="05 / Stage II　网络调制" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">05 / Stage II　网络调制</span><span class="slide-header-right"><span class="tiny-rule"></span>VIEW-DEPENDENT MODULATION</span></header>
+            <h2 class="slide-title">描边和光照通过网络逐个调制高斯</h2>
+            <p class="slide-subtitle">笔触可以存进高斯属性。轮廓和阴影还取决于当前的镜头与光源，渲染时需要重新计算。</p>
+            <div class="content"><figure class="paper-figure" style="height:310px"><a href="assets/fig03.png" data-figure-open data-figure-title="图 3　多层高斯、调制网络与分层外观" target="_blank" rel="noopener"><img src="assets/fig03.png" alt="图 3b 展示相机和高斯特征输入网络，图 3c 展示描边与光照分别影响的高斯属性。"></a><figcaption><span>图 3　从左到右为高斯的空间分布、调制网络和犬首的分层外观。</span><span>点击放大 ↗</span></figcaption></figure>
+            <div class="row">
+              <div><b>训练时固定高斯</b>用同一视角下有、无目标效果的配对图训练。描边和光照各自只更新一个多层感知机（MLP）的权重。</div>
+              <div><b>描边调制外层高斯的出线强度</b>每次换视角，网络为每个外层高斯预测激活值。值越大，这个高斯对线条的贡献越大。</div>
+              <div><b>光照调制受光高斯的颜色</b>网络为选定层或全部层的高斯预测漫反射与高光系数。光源移动时，明暗随之改变。</div>
+            </div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>训练结束后，网络权重保持固定。换视角或移动光源时，网络根据新的输入重新计算每个高斯的输出。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§5.1.2　Fig. 3</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>17</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="共享描边网络决定哪里出线，用户控制线色和线宽" data-chapter="05 / Stage II　网络调制" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">05 / Stage II　网络调制</span><span class="slide-header-right"><span class="tiny-rule"></span>LINE ART　训练与控制</span></header>
+            <h2 class="slide-title">共享描边网络决定哪里出线，用户控制线色和线宽</h2>
+            <p class="slide-subtitle">外三层的高斯共用一个 MLP。换角色或换视角时，网络用新的几何和视线信息重新计算每个高斯的描边强度。</p>
+            <div class="content"><figure class="paper-figure" style="height:290px"><a href="assets/fig05.png" data-figure-open data-figure-title="Fig. 5　跨角色迁移线稿" target="_blank" rel="noopener"><img src="assets/fig05.png" alt="Fig. 5　跨角色迁移线稿"></a><figcaption><span>图 5　左侧为配对训练图。迁移到新角色后，中间三幅改变线色，右侧两幅改变线宽。</span><span>点击放大 ↗</span></figcaption></figure><div class="row">
+              <div><b>用配对图训练描边网络</b>固定网格和高斯属性。重建损失让渲染结果接近目标线稿，稀疏和二元熵正则约束激活值。</div>
+              <div><b>每个高斯对应一个激活值</b><span class="eq"><math display="block"><mi>a</mi><mo>=</mo><mi mathvariant="normal">sigmoid</mi><mrow><mo>(</mo><mi mathvariant="normal">MLP</mi><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>𝒏</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>𝒗</mi><mo>)</mo></mrow><mo>)</mo></mrow></math></span>法线 <math><mi>𝒏</mi></math> 与视线 <math><mi>𝒗</mi></math> 的夹角为 <math><mi>θ</mi></math>，<math><mi>d</mi></math> 为层深。<math><mi>a</mi></math> 越大，描边越强。</div>
+              <div><b>换角色后也能调线色和线宽</b>沿用训练好的网络，修改描边高斯的颜色就能换线色，调整其尺度就能改变线宽。</div>
+            </div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>训练视图从 4 张增至 40 张后，在另一角色的 400 个随机视角上，轮廓倒角距离从 2.8920 降至 1.4976 像素。 <a class="more" href="assets/table02.png" data-figure-open data-figure-title="Table 2 / 线稿消融原表" target="_blank" rel="noopener">线稿消融原表 ↗</a></p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§5.1.2、§6.3　式 (10)　Fig. 5、Table 2</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>18</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="光照网络为每个高斯预测漫反射和高光系数" data-chapter="05 / Stage II　网络调制" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">05 / Stage II　网络调制</span><span class="slide-header-right"><span class="tiny-rule"></span>LIGHTING　输入与输出</span></header>
+            <h2 class="slide-title">光照网络为每个高斯预测漫反射和高光系数</h2>
+            <p class="slide-subtitle">所有受光高斯共用一个 MLP。每个高斯输入 13 个数，网络输出 2 个系数，再用这两个系数计算渲染颜色。</p>
+            <div class="content"><div class="split" style="--left:820px"><figure class="paper-figure"><a href="assets/fig08.png" data-figure-open data-figure-title="图 8　左侧为成对训练图，中间改变光向，右侧改变光色" target="_blank" rel="noopener"><img src="assets/fig08.png" alt="图 8　左侧为成对训练图，中间改变光向，右侧改变光色"></a><figcaption><span>图 8　左侧为成对训练图，中间改变光向，右侧改变光色</span><span>查看完整图 ↗</span></figcaption></figure><div class="notes light-io">
+              <article><h3>输入　4 个三维向量和 1 个阴影值</h3>
+              <p>位置 <math><mi>𝒑</mi></math>、法线 <math><mi>𝒏</mi></math>、指向光源的方向 <math><mi>𝒍</mi></math> 和视线 <math><mi>𝒗</mi></math> 各占 3 维。比较高斯中心深度和光源深度图，得到阴影值 <math><mi>s</mi></math>。它越接近 1，遮挡越强。</p></article>
+              <article><h3>输出　每个高斯对应两个系数</h3>
+              <span class="eq"><math display="block"><mo>(</mo><msub><mi>k</mi><mi>d</mi></msub><mo>,</mo><msub><mi>k</mi><mi>s</mi></msub><mo>)</mo><mo>=</mo><mi mathvariant="normal">MLP</mi><mo>(</mo><mi>𝒑</mi><mo>,</mo><mi>𝒏</mi><mo>,</mo><mi>𝒍</mi><mo>,</mo><mi>𝒗</mi><mo>,</mo><mi>s</mi><mo>)</mo></math></span>
+              <p>漫反射系数 <math><msub><mi>k</mi><mi>d</mi></msub></math> 调节底色，高光系数 <math><msub><mi>k</mi><mi>s</mi></msub></math> 控制额外亮度。</p></article>
+              <article><h3>渲染　调节底色后叠加高光</h3>
+              <span class="eq"><math display="block"><mi>𝒄</mi><mo>=</mo><msub><mi>𝒄</mi><mi mathvariant="normal">base</mi></msub><mspace width="0.18em"/><msub><mi>k</mi><mi>d</mi></msub><mspace width="0.18em"/><mi>𝑳</mi><mo>+</mo><mn>4</mn><mspace width="0.18em"/><msub><mi>k</mi><mi>s</mi></msub><mspace width="0.18em"/><mi>𝑳</mi></math></span><p><math><mi>𝑳</mi></math> 表示光源颜色和强度，4 是论文设定的高光倍率。</p></article>
+            </div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>改变光向时，重新计算阴影值和两个系数。只改光色或亮度时，直接替换颜色公式中的 <math><mi>𝑳</mi></math>，无需重训网络。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§5.1.2、§6.1　式 (11)–(13)　Fig. 8</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>19</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="基础外观、附加笔触与网络调制的分工" data-chapter="05 / Stage II　网络调制" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">05 / Stage II　网络调制</span><span class="slide-header-right"><span class="tiny-rule"></span>TRAINING SUMMARY</span></header>
+            <h2 class="slide-title">基础外观、附加笔触与网络调制的分工</h2>
+            <p class="slide-subtitle">上两行是两种静态编辑方式，按画师需求选择。下两行是动态调制，训练网络后，随视角和光源更新输出。</p>
+            <div class="content"><table class="routes effect-grid"><thead><tr><th>任务与训练输入</th><th>本次更新</th><th>保持冻结</th><th>训练损失</th></tr></thead>
+<tbody>
+<tr><th>整体换画风<small>完整的目标画</small></th><td>基础四层的高斯外观</td><td>外三层保持透明</td><td>重建损失、风格一致性损失</td></tr>
+<tr><th>叠加纹理<small>单独绘制的纹理图层</small></th><td>外三层的颜色、不透明度和尺度</td><td>基础四层的高斯属性</td><td>重建损失<br>对不透明度施加稀疏和二元熵约束</td></tr>
+<tr><th>描边<small>有线稿和无线稿的配对图</small></th><td>描边网络权重</td><td>高斯属性、光照网络权重</td><td>重建损失<br>对激活值施加稀疏和二元熵约束</td></tr>
+<tr><th>光照<small>有光照和无光照的配对图</small></th><td>光照网络权重</td><td>高斯属性、描边网络权重</td><td>仅用重建损失</td></tr>
+</tbody></table></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>基础四层给出底色，外三层增添笔触。描边网络决定哪里出线，光照网络决定受光后呈现的颜色。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§5.1.1–5.1.2　Fig. 3</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>20</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="单图输入下的角色动画一致性" data-chapter="06 / Results & discussion" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">06 / Results & discussion</span><span class="slide-header-right"><span class="tiny-rule"></span>SINGLE-IMAGE ANIMATION</span></header>
+            <h2 class="slide-title">单图输入下的角色动画一致性</h2>
+            <p class="slide-subtitle">以单张角色图和指定动作为输入，比较不同方法在换姿势时能否保持原有的颜色、造型和画风。</p>
+            <div class="content"><div class="split" style="--left:946px"><figure class="paper-figure"><a href="assets/fig06.png" data-figure-open data-figure-title="Fig. 6　单图驱动的动画帧对比" target="_blank" rel="noopener"><img src="assets/fig06.png" alt="Fig. 6　单图驱动的动画帧对比"></a><figcaption><span>从上到下为 DrawingSpinUp、AnimateAnyone、LTX-2.3 与本文方法。每组展示同一角色的不同姿势。</span><span>点击放大 ↗</span></figcaption></figure><div class="notes"><article><h3>先看粉色小熊</h3><p>转身后，第三行仍能看到正脸。第一行和末行都能画出背面。</p></article><article><h3>再看最右侧的女孩</h3><p>观察帽子、衣服和手臂。复杂动作下，视频模型会改变部分服饰细节。</p></article><article><h3>比较条件</h3><p>AnimateAnyone 使用人体关键点，LTX-2.3 使用本文网格的深度图。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>论文认为简单手绘角色的结果与 DrawingSpinUp 相近，复杂角色更能体现三维表示的优势。 <a href="https://www.youtube.com/watch?v=dSgcz4myuUI" target="_blank" rel="noopener noreferrer">作者演示视频 ↗</a></p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§6.4　Fig. 6</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>21</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="用户偏好与逐帧渲染成本" data-chapter="06 / Results & discussion" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">06 / Results & discussion</span><span class="slide-header-right"><span class="tiny-rule"></span>USER STUDY / RUNTIME</span></header>
+            <h2 class="slide-title">用户偏好与逐帧渲染成本</h2>
+            <p class="slide-subtitle">26 名参与者中有 4 名画师。每次从两个结果中选一个，分别评价时间一致性、参考图还原度和整体质量。</p>
+            <div class="content"><div class="pair"><article><h3>整体质量偏好</h3><figure class="paper-figure" style="height:198px"><a href="assets/table05.png" data-figure-open data-figure-title="Table 5　动画和风格化任务中的偏好" target="_blank" rel="noopener"><img src="assets/table05.png" alt="Table 5　动画和风格化任务中的偏好"></a><figcaption><span>括号内为选择本文方法的次数和总回答次数。</span><span>点击放大 ↗</span></figcaption></figure><p>在 687 次整体质量判断中，553 次选择本文方法，占 <b>80.49%</b>。动画任务为 84.39%，风格化任务为 76.54%。</p><a class="more" href="assets/table06.png" data-figure-open data-figure-title="Table 6 / 按对比方法查看偏好" target="_blank" rel="noopener">按对比方法查看偏好 ↗</a></article><article><h3>单张 RTX 4090 上的时间开销</h3><figure class="paper-figure" style="height:222px"><a href="assets/table07.png" data-figure-open data-figure-title="Table 7　准备时间与逐帧推理时间" target="_blank" rel="noopener"><img src="assets/table07.png" alt="Table 7　准备时间与逐帧推理时间"></a><figcaption><span>左列按分钟计，右列按秒计。</span><span>点击放大 ↗</span></figcaption></figure><p>准备角色需要 <b>25–60 分钟</b>。仅做高斯渲染时每帧用时 0.05 秒，加入 Difix3D 后处理后为 2.5 秒。</p></article></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>画师调动作时可以每秒预览约 20 帧。加上后处理，单帧耗时约为预览的 50 倍。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§6.1、§6.4　Tables 5–7</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>22</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="画师在新视角下补画局部细节" data-chapter="06 / Results & discussion" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">06 / Results & discussion</span><span class="slide-header-right"><span class="tiny-rule"></span>ARTIST IN THE LOOP</span></header>
+            <h2 class="slide-title">画师在新视角下补画局部细节</h2>
+            <p class="slide-subtitle">两位画师试用了这个流程。先画分层设定图，再检查新视角和动作，挑出需要修改的那一帧。</p>
+            <div class="content"><div class="split" style="--left:978px"><figure class="paper-figure"><a href="assets/fig11.png" data-figure-open data-figure-title="Fig. 11　画师修订骑士与三角龙" target="_blank" rel="noopener"><img src="assets/fig11.png" alt="Fig. 11　画师修订骑士与三角龙"></a><figcaption><span>从左到右为分层原画、单图拟合、画师修订和更新后的多个姿势。</span><span>点击放大 ↗</span></figcaption></figure><div class="notes"><article><h3>骑士的面甲</h3><p>单图拟合后，面甲和盔甲边线变得模糊。画师在斜侧面补画线条和明暗。</p></article><article><h3>三角龙的花纹</h3><p>只给侧面图时，转到斜前方会丢失颈盾花纹。画师补画新角度后，用其他姿势检查效果。</p></article><article><h3>修改成本</h3><p>论文报告外观修订可在数秒内更新。涉及几何时，耗时取决于修改难度。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>画师认可用熟悉的二维图层修改三维角色，同时希望减少噪声，让每次笔触更准确地反映在结果里。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§6.5　Fig. 11</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>23</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="单张正面图输入下的八个视角误差" data-chapter="06 / Results & discussion" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">06 / Results & discussion</span><span class="slide-header-right"><span class="tiny-rule"></span>NOVEL VIEWS / ONE INPUT</span></header>
+            <h2 class="slide-title">单张正面图输入下的八个视角误差</h2>
+            <p class="slide-subtitle">以正面为 0°，每隔 45° 将输出与真实渲染比较。感知距离 LPIPS 越低，图像在深度特征空间里越接近。</p>
+            <div class="content"><figure class="paper-figure" style="height:286px"><a href="assets/table03.png" data-figure-open data-figure-title="Table 3　单张正面图输入时的感知距离" target="_blank" rel="noopener"><img src="assets/table03.png" alt="Table 3　单张正面图输入时的感知距离"></a><figcaption><span>每列是一个视角，粗体是该列最小值。LTX 使用 TRELLIS 网格提供的深度。</span><span>点击放大 ↗</span></figcaption></figure><div class="angles"><div><span class="step-label">选择视角 / 相对正面</span><div class="buttons"><button type="button" data-angle="0" aria-pressed="false">0°</button><button type="button" data-angle="1" aria-pressed="false">45°</button><button type="button" data-angle="2" aria-pressed="false">90°</button><button type="button" data-angle="3" aria-pressed="false">135°</button><button type="button" data-angle="4" aria-pressed="false">180°</button><button type="button" data-angle="5" aria-pressed="false">225°</button><button type="button" data-angle="6" aria-pressed="true">270°</button><button type="button" data-angle="7" aria-pressed="false">315°</button></div></div><div class="readout" aria-live="polite"><span id="measure"></span><p id="reading"></p></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>正面由 LTX 复现得更接近。其余七个视角，本文方法的误差都更低，但两个侧面仍然最难。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§6.4　Table 3</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>24</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="本文创新点" data-chapter="06 / Results & discussion" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">06 / Results & discussion</span><span class="slide-header-right"><span class="tiny-rule"></span>CONTRIBUTIONS</span></header>
+            <h2 class="slide-title">本文创新点</h2>
+            <p class="slide-subtitle">以左侧犬首为例，画师可以保留底色，单独换笔触、调描边，再转到新的角度检查效果。</p>
+            <div class="content"><div class="split" style="--left:560px"><figure class="paper-figure"><a href="assets/fig01.png" data-figure-open data-figure-title="图 1　犬首的各层与合成结果" target="_blank" rel="noopener"><img src="assets/fig01-layers.png" alt="图 1　犬首的各层与合成结果"></a><figcaption><span>图 1　犬首的各层与合成结果</span><span>查看完整图 ↗</span></figcaption></figure><div class="notes">
+              <article><h3>表示创新　把底色和笔触分开</h3><p>七层高斯绑定在同一张网格上。表面和内三层保留底色，外三层承载笔触。修改笔触时，基础四层保持不变。</p></article>
+              <article><h3>渲染创新　让不同角色共用描边和光照网络</h3><p>两个网络分别为每个高斯预测描边强度和光照系数。换角色后可复用网络，画师仍能调整线宽、线色和光源。</p></article>
+              <article><h3>流程创新　从少量原画起步，按需补画新视角</h3><p>视频模型在深度图引导下补齐缺失视角，辅助拟合三维角色。画师检查新动作，选出不满意的视角，分层修正。</p></article>
+            </div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">TAKEAWAY</span><p>网格让各层高斯随角色一起运动，分层设计让画师在角色动起来之后，仍能像修改原画一样逐层调整外观。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§§4–5、§6.1、§6.5　Figs. 1–3、11</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>25</strong><span>/ 26</span></span></footer>
+          </section>
+
+          <section class="slide full-slide" data-title="方法的局限与典型失败案例" data-chapter="06 / Results & discussion" hidden>
+            <header class="slide-header"><span class="eyebrow section-marker">06 / Results & discussion</span><span class="slide-header-right"><span class="tiny-rule"></span>LIMITATIONS / DISCUSSION</span></header>
+            <h2 class="slide-title">方法的局限与典型失败案例</h2>
+            <p class="slide-subtitle">底层网格出现粘连时，动作也会出错。不同视角的画法互相冲突时，中间视角容易出现伪影。</p>
+            <div class="content"><div class="split" style="--left:522px"><figure class="paper-figure"><a href="assets/fig10.png" data-figure-open data-figure-title="Fig. 10　网格拓扑错误与插值伪影" target="_blank" rel="noopener"><img src="assets/fig10.png" alt="Fig. 10　网格拓扑错误与插值伪影"></a><figcaption><span>黄圈标出上排的拓扑错误和下排的局部伪影。</span><span>点击放大 ↗</span></figcaption></figure><div class="notes"><article><h3>遮挡导致错误连接</h3><p>上排中，相邻部件发生粘连或出现孔洞。调节外观无法恢复正确的表面连接。</p></article><article><h3>参考图彼此矛盾</h3><p>如果不同角度的画法差异过大，同一个三维表示很难同时匹配。下排展示了鞋面和口鼻处的插值伪影。</p></article><article><h3>画风超出视频模型的经验范围</h3><p>三角龙这类高度风格化的输入容易丢失细节，生成的新视角仍需要画师检查。</p></article></div></div></div>
+            <div class="takeaway-strip"><span class="takeaway-label">DISCUSSION</span><p>抬手后轮廓错位时，可以先关掉描边层。若手臂仍与衣服粘连，就要检查底层网格。</p></div>
+            <footer class="slide-footer"><span>Wang et al. (2026)　§6.5、§7　Figs. 10–11</span><span class="footer-page"><span class="footer-short">MULTI-LAYER 3D GAUSSIANS</span><strong>26</strong><span>/ 26</span></span></footer>
+          </section>
+
+
+
+
+        </div>
+      </div>
+    </main>
+    <nav class="deck-controls" aria-label="幻灯片导航">
+      <div class="controls-hint"><kbd>←</kbd><kbd>→</kbd><span>翻页</span><span>·</span><kbd>F</kbd><span>全屏</span></div>
+      <div class="pager">
+        <button class="icon-button" type="button" data-previous aria-label="上一页" title="上一页 (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+        <span class="pager-number"><strong data-current-page>01</strong> / <span data-total-pages>26</span></span>
+        <div class="progress-tabs" data-progress-tabs aria-label="选择幻灯片"></div>
+        <button class="icon-button" type="button" data-next aria-label="下一页" title="下一页 (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+      </div>
+      <span class="deck-caption">PAPER READING · 16 MIN / 26 页</span>
+    </nav>
+  </div>
+  <p class="sr-only" aria-live="polite" data-slide-status></p>
+  <dialog class="help-dialog" data-help-dialog aria-labelledby="help-title"><h2 id="help-title">演示快捷键</h2><dl><dt>上一页 / 下一页</dt><dd>← / →</dd><dt>下一页</dt><dd>空格 / Page Down</dd><dt>首页 / 末页</dt><dd>Home / End</dd><dt>全屏展示</dt><dd>F</dd><dt>退出全屏 / 关闭帮助</dt><dd>Esc</dd><dt>章节目录</dt><dd>M</dd><dt>显示帮助</dt><dd>?</dd></dl><button class="dialog-close" type="button" data-close-help>继续阅读</button></dialog>
+  <dialog class="outline-dialog" data-outline-dialog aria-labelledby="outline-title"><header><div><span class="eyebrow accent">CONTENTS</span><h2 id="outline-title">章节目录</h2></div><button type="button" class="figure-close" data-close-outline>关闭 ×</button></header><div class="outline-grid" data-outline-grid></div></dialog>
+  <dialog class="figure-dialog" data-figure-dialog aria-labelledby="figure-dialog-title">
+    <header><span id="figure-dialog-title">论文原图</span><div class="figure-actions"><span>滚轮缩放 · 拖动查看</span><button type="button" class="figure-close" data-figure-reset>适应窗口</button><a data-original-figure target="_blank" rel="noopener">新窗口 ↗</a><button type="button" class="figure-close" data-close-figure aria-label="关闭论文原图">关闭 ×</button></div></header>
+    <p class="figure-description" data-figure-description hidden></p>
+    <div class="figure-viewport" data-figure-viewport><img src="assets/fig01.png" alt="论文原图" draggable="false"></div>
+  </dialog>
+
+
+  <noscript><p style="position:fixed;bottom:0;background:#fafaf6;padding:12px">请允许浏览器执行本地 JavaScript，以使用翻页。也可以打印此文件查看全部 26 页。</p></noscript>
+</body>
+</html>

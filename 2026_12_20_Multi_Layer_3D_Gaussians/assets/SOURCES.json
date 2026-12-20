@@ -1,0 +1,243 @@
+{
+  "paper": "Designing Animatable Stylized Characters with Multi-Layer 3D Gaussians",
+  "authors": "Wenqing Wang, Clara Fernandez, Yang Zhang, Abdelaziz Djelouah",
+  "venue": "SIGGRAPH Asia 2026 Conference Papers",
+  "doi": "https://doi.org/10.1145/3829340.3842267",
+  "project": "https://studios.disneyresearch.com/2026/11/16/designing-animatable-stylized-characters-with-multi-layer-3d-gaussians/",
+  "video": "https://www.youtube.com/watch?v=dSgcz4myuUI",
+  "source": "3829340.3842267.pdf",
+  "license": "© 2026 The authors. CC BY-NC-ND 4.0",
+  "coordinates": "PDF points [left, top, right, bottom] from upper left, 1-based page numbers. Panels link to their full figures.",
+  "assets": {
+    "fig01.png": {
+      "page": 1,
+      "bounds": [
+        76,
+        184,
+        539,
+        351
+      ],
+      "scale": 6
+    },
+    "fig02.png": {
+      "page": 3,
+      "bounds": [
+        60,
+        76,
+        552,
+        222
+      ],
+      "scale": 6
+    },
+    "fig03.png": {
+      "page": 6,
+      "bounds": [
+        56,
+        77,
+        557,
+        191
+      ],
+      "scale": 6
+    },
+    "fig04.png": {
+      "page": 11,
+      "bounds": [
+        59,
+        77,
+        554,
+        172
+      ],
+      "scale": 6
+    },
+    "fig05.png": {
+      "page": 11,
+      "bounds": [
+        54,
+        205,
+        561,
+        331
+      ],
+      "scale": 6
+    },
+    "fig06.png": {
+      "page": 11,
+      "bounds": [
+        53,
+        366,
+        555,
+        630
+      ],
+      "scale": 6
+    },
+    "fig08.png": {
+      "page": 12,
+      "bounds": [
+        48,
+        325,
+        253,
+        410
+      ],
+      "scale": 9
+    },
+    "fig09.png": {
+      "page": 12,
+      "bounds": [
+        270,
+        325,
+        430,
+        410
+      ],
+      "scale": 9
+    },
+    "fig10.png": {
+      "page": 12,
+      "bounds": [
+        455,
+        325,
+        539,
+        428
+      ],
+      "scale": 9
+    },
+    "fig11.png": {
+      "page": 12,
+      "bounds": [
+        61,
+        452,
+        554,
+        654
+      ],
+      "scale": 6
+    },
+    "table01.png": {
+      "page": 7,
+      "bounds": [
+        62,
+        108,
+        284,
+        154
+      ],
+      "scale": 9
+    },
+    "table02.png": {
+      "page": 7,
+      "bounds": [
+        50,
+        194,
+        296,
+        233
+      ],
+      "scale": 9
+    },
+    "table03.png": {
+      "page": 7,
+      "bounds": [
+        50,
+        273,
+        296,
+        317
+      ],
+      "scale": 9
+    },
+    "table05.png": {
+      "page": 8,
+      "bounds": [
+        62,
+        181,
+        284,
+        223
+      ],
+      "scale": 9
+    },
+    "table06.png": {
+      "page": 8,
+      "bounds": [
+        62,
+        262,
+        284,
+        301
+      ],
+      "scale": 9
+    },
+    "table07.png": {
+      "page": 8,
+      "bounds": [
+        62,
+        329,
+        284,
+        386
+      ],
+      "scale": 9
+    },
+    "fig01-bear.png": {
+      "page": 1,
+      "bounds": [
+        77,
+        187,
+        187,
+        336
+      ],
+      "scale": 10
+    },
+    "fig01-design.png": {
+      "page": 1,
+      "bounds": [
+        349,
+        184,
+        539,
+        336
+      ],
+      "scale": 10
+    },
+    "fig02-input.png": {
+      "page": 3,
+      "bounds": [
+        61,
+        87,
+        137,
+        221
+      ],
+      "scale": 10
+    },
+    "fig05-pair.png": {
+      "page": 11,
+      "bounds": [
+        57,
+        218,
+        147,
+        317
+      ],
+      "scale": 10
+    },
+    "fig02-fitting.png": {
+      "page": 3,
+      "bounds": [
+        141,
+        87,
+        293,
+        221
+      ],
+      "scale": 10
+    },
+    "fig01-layers.png": {
+      "page": 1,
+      "bounds": [
+        191,
+        190,
+        345,
+        351
+      ],
+      "scale": 10
+    },
+    "fig03-stack.png": {
+      "page": 6,
+      "bounds": [
+        58,
+        91,
+        157,
+        185
+      ],
+      "scale": 10
+    }
+  }
+}

@@ -1,8 +1,24 @@
-﻿# 各期内容简介
+# 各期内容简介
 
 持续记录本仓库的论文分享与项目汇报，按日期从新到旧排列。新增一期或调整既有报告时，更新对应条目及首页入口。
 
 [使用方法与写作规范](README.md) · [网页首页](index.html) · [本目录的网页版本](CONTENTS.html)
+
+## 2026.12.20 · 用多层三维高斯设计可动画的风格化角色
+
+**论文分享，共 26 页，约 16 分钟。**
+
+*Designing Animatable Stylized Characters with Multi-Layer 3D Gaussians*，Wenqing Wang、Clara Fernandez、Yang Zhang、Abdelaziz Djelouah，SIGGRAPH Asia 2026 Conference Papers。
+
+从一张正面设定图出发，画师希望骑士能转身行走，还能单独调细面甲的线条。报告比较手工建模、图像生成三维模型和视频生成的局限，归纳从二维原画制作三维动画角色的四个难点，包括有限视角下的重建、运动中的外观一致性、随视角和光源变化的描边与阴影，以及各层效果的独立编辑。
+
+- 第一阶段从原画和粗网格出发，在三维三角面上演示位置绑定、局部坐标系和尺度补偿。沿法线布置七层高斯后，先用图 2 串起两轮拟合。第一轮用原画对齐形状和颜色，再用拟合好的网格引导视频生成，第二轮加入生成帧继续优化。随后说明联合优化的参数和损失。
+- 第二阶段先分解基础四层的底色和外三层的一处笔触，对比整体换画风与训练附加纹理。以犬首的铅笔笔触为例，说明外三层的可训练属性、固定项及重建损失和两项不透明度正则。随后用论文图 3 说明两个网络的分工，演示视角如何影响描边、遮挡如何影响高斯的渲染颜色。
+- 回到小熊转身、骑士面甲和三角龙花纹，讨论实际效果与画师反馈。最后比较八个视角的误差，总结三项创新与方法局限。
+
+[打开演示稿](2026_12_20_Multi_Layer_3D_Gaussians/index.html) · [本期操作说明](2026_12_20_Multi_Layer_3D_Gaussians/README.html) · [16 分钟讲稿与备查资料](2026_12_20_Multi_Layer_3D_Gaussians/讲稿.html)
+
+[论文](https://doi.org/10.1145/3829340.3842267) · [作者项目页](https://studios.disneyresearch.com/2026/11/16/designing-animatable-stylized-characters-with-multi-layer-3d-gaussians/) · [官方演示视频](https://www.youtube.com/watch?v=dSgcz4myuUI) · [素材来源](2026_12_20_Multi_Layer_3D_Gaussians/assets/SOURCES.json)
 
 ## 2026.11.10 · 用视频生成先验引导逆渲染优化
 

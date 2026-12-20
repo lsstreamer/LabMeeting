@@ -10,11 +10,18 @@
 <body class="documentation">
   <header class="doc-header"><a href="index.html" class="doc-brand">LAB MEETING</a><span>文档</span><a href="index.html">返回演示稿目录 ↗</a></header>
   <div class="doc-layout">
-    <aside class="doc-sidebar"><p>ON THIS PAGE</p><nav aria-label="文档目录"><a href="#section-7">2026.11.10 · 用视频生成先验引导逆渲染优化</a><a href="#section-26">2026.10.24 · 参考图驱动的 Shader 与控制贴图生成</a><a href="#section-41">长期更新方式</a></nav></aside>
+    <aside class="doc-sidebar"><p>ON THIS PAGE</p><nav aria-label="文档目录"><a href="#section-7">2026.12.20 · 用多层三维高斯设计可动画的风格化角色</a><a href="#section-23">2026.11.10 · 用视频生成先验引导逆渲染优化</a><a href="#section-42">2026.10.24 · 参考图驱动的 Shader 与控制贴图生成</a><a href="#section-57">长期更新方式</a></nav></aside>
     <main class="doc-content"><h1 id="section-1">各期内容简介</h1>
 <p>持续记录本仓库的论文分享与项目汇报，按日期从新到旧排列。新增一期或调整既有报告时，更新对应条目及首页入口。</p>
 <p><a href="README.html">使用方法与写作规范</a> · <a href="index.html">网页首页</a> · <a href="CONTENTS.html">本目录的网页版本</a></p>
-<h2 id="section-7">2026.11.10 · 用视频生成先验引导逆渲染优化</h2>
+<h2 id="section-7">2026.12.20 · 用多层三维高斯设计可动画的风格化角色</h2>
+<p><strong>论文分享，共 26 页，约 16 分钟。</strong></p>
+<p><em>Designing Animatable Stylized Characters with Multi-Layer 3D Gaussians</em>，Wenqing Wang、Clara Fernandez、Yang Zhang、Abdelaziz Djelouah，SIGGRAPH Asia 2026 Conference Papers。</p>
+<p>从一张正面设定图出发，画师希望骑士能转身行走，还能单独调细面甲的线条。报告比较手工建模、图像生成三维模型和视频生成的局限，归纳从二维原画制作三维动画角色的四个难点，包括有限视角下的重建、运动中的外观一致性、随视角和光源变化的描边与阴影，以及各层效果的独立编辑。</p>
+<ul><li>第一阶段从原画和粗网格出发，在三维三角面上演示位置绑定、局部坐标系和尺度补偿。沿法线布置七层高斯后，先用图 2 串起两轮拟合。第一轮用原画对齐形状和颜色，再用拟合好的网格引导视频生成，第二轮加入生成帧继续优化。随后说明联合优化的参数和损失。</li><li>第二阶段先分解基础四层的底色和外三层的一处笔触，对比整体换画风与训练附加纹理。以犬首的铅笔笔触为例，说明外三层的可训练属性、固定项及重建损失和两项不透明度正则。随后用论文图 3 说明两个网络的分工，演示视角如何影响描边、遮挡如何影响高斯的渲染颜色。</li><li>回到小熊转身、骑士面甲和三角龙花纹，讨论实际效果与画师反馈。最后比较八个视角的误差，总结三项创新与方法局限。</li></ul>
+<p><a href="2026_12_20_Multi_Layer_3D_Gaussians/index.html">打开演示稿</a> · <a href="2026_12_20_Multi_Layer_3D_Gaussians/README.html">本期操作说明</a> · <a href="2026_12_20_Multi_Layer_3D_Gaussians/讲稿.html">16 分钟讲稿与备查资料</a></p>
+<p><a href="https://doi.org/10.1145/3829340.3842267" target="_blank" rel="noopener noreferrer">论文</a> · <a href="https://studios.disneyresearch.com/2026/11/16/designing-animatable-stylized-characters-with-multi-layer-3d-gaussians/" target="_blank" rel="noopener noreferrer">作者项目页</a> · <a href="https://www.youtube.com/watch?v=dSgcz4myuUI" target="_blank" rel="noopener noreferrer">官方演示视频</a> · <a href="2026_12_20_Multi_Layer_3D_Gaussians/assets/SOURCES.json">素材来源</a></p>
+<h2 id="section-23">2026.11.10 · 用视频生成先验引导逆渲染优化</h2>
 <p><strong>类型：论文分享。</strong> 当前 16 页，约 15 分钟。</p>
 <p>论文：<em>Video Numerical Continuation for Differentiable Inverse Rendering</em>，Haolin Lu、Ishit Mehta、Haodong Li、Yu Fu、Tzu-Mao Li、Ravi Ramamoorthi，SIGGRAPH Asia 2026 Conference Track。</p>
 <p>报告讨论如何用首尾帧条件生成视频，将中间帧作为逐步变化的图像目标，帮助可微逆渲染避开坏的局部解。</p>
@@ -22,13 +29,13 @@
 <p><a href="2026_11_10_Video_Numerical_Continuation/index.html">打开演示稿</a> · <a href="2026_11_10_Video_Numerical_Continuation/README.html">本期操作说明</a> · <a href="2026_11_10_Video_Numerical_Continuation/讲稿.html">15 分钟讲稿与备查资料</a></p>
 <p><a href="https://ishit.github.io/static/papers/haolin_siga26.pdf" target="_blank" rel="noopener noreferrer">论文</a> · <a href="https://ishit.github.io/vnc/index.html" target="_blank" rel="noopener noreferrer">作者项目页</a> · <a href="https://suikasibyl.github.io/files/vnc/supplementary.pdf" target="_blank" rel="noopener noreferrer">补充材料</a> · <a href="https://github.com/SuikaSibyl/vnc" target="_blank" rel="noopener noreferrer">作者代码</a></p>
 <p>目录：<code>2026_11_10_Video_Numerical_Continuation/</code>。素材来源记录：<code>assets/SOURCES.json</code>。</p>
-<h2 id="section-26">2026.10.24 · 参考图驱动的 Shader 与控制贴图生成</h2>
+<h2 id="section-42">2026.10.24 · 参考图驱动的 Shader 与控制贴图生成</h2>
 <p><strong>类型：中期报告。</strong> 当前 22 页，建议约 20 分钟。汇报人：林思睿。</p>
 <p>项目：ShaderNPR。输入已有三维模型及风格参考图，通过可微渲染拟合着色参数与控制贴图，输出可编辑的 Shader、参数配置和贴图。</p>
 <ul><li>方法主线：参考图预处理与相机对齐、部件分区、分阶段灯光和明暗拟合，以及描边、法线、高光与控制贴图优化。</li><li>结果展示：以 Avatar03 串联完整流程，并用 Avatar01–06、ice、lion 展示多模型结果；配有阶段对比、转台与旋转光照视频，并说明导出产物。</li><li>讨论内容：当前方法的局限、统一定量评价、多视图与可验证三维风格等后续方向。</li><li>展示资料：本地保存的项目结果与来源记录、22 页讲稿、完整汇报预览。</li></ul>
 <p><a href="2026_10_24_Reference_Driven_Shader_and_Control_Maps/index.html">打开中期报告</a> · <a href="2026_10_24_Reference_Driven_Shader_and_Control_Maps/README.html">本期操作说明</a> · <a href="2026_10_24_Reference_Driven_Shader_and_Control_Maps/讲稿.html">讲稿</a> · <a href="2026_10_24_Reference_Driven_Shader_and_Control_Maps/完整汇报预览.jpg">完整汇报预览</a></p>
 <p>目录：<code>2026_10_24_Reference_Driven_Shader_and_Control_Maps/</code>。素材与结果记录：<code>assets/sources.json</code>、<code>assets/result_snapshot.json</code>。</p>
-<h2 id="section-41">长期更新方式</h2>
+<h2 id="section-57">长期更新方式</h2>
 <p>新增报告时，在相应日期位置增加一条记录，并同步更新网页首页。保留历史记录；修改既有报告时，就地更新该条目的内容和页数。</p>
 <p>每条记录包括日期、概括主题、报告类型、页数与建议时长、一段内容简介、主要讲解重点、演示稿和资料入口，以及实际使用的论文或项目来源。只有已经存在的资料才添加链接。</p>
 <p>通用启动方式和写作要求放在 <code>README.md</code>，各期的详细操作和讲稿放在日期目录。更新本文件后，运行 <code>python3 serve.py --build-docs</code> 同步生成可离线打开的 <code>CONTENTS.html</code>。</p><footer class="doc-footer">LabMeeting · 本地可用，无需安装依赖</footer></main>
